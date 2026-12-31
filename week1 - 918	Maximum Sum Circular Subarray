@@ -1,0 +1,31 @@
+class Solution {
+    public int maxSubarraySumCircular(int[] nums) {
+        int totalSum = 0;
+
+        int currentMax = 0;
+        int maxSum = Integer.MIN_VALUE;
+
+        int currentMin = 0;
+        int minSum = Integer.MAX_VALUE;
+
+        for (int num : nums) {
+            totalSum += num;
+
+            // Standard Kadane's for maximum subarray sum (non-circular)
+            currentMax = Math.max(num, currentMax + num);
+            maxSum = Math.max(maxSum, currentMax);
+
+            // Inverted Kadane's for minimum subarray sum
+            currentMin = Math.min(num, currentMin + num);
+            minSum = Math.min(minSum, currentMin);
+        }
+
+        // If all numbers are negative, totalSum - minSum would be 0 (an empty subarray),
+        // which is invalid since the subarray must be non-empty.
+        if (maxSum < 0) {
+            return maxSum;
+        }
+
+        return Math.max(maxSum, totalSum - minSum);
+    }
+}
