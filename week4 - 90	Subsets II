@@ -1,0 +1,27 @@
+class Solution {
+    public List<List<Integer>> subsetsWithDup(int[] nums) {
+        List<List<Integer>> result = new ArrayList<>();
+        // Sort so duplicate elements sit next to each other
+        Arrays.sort(nums);
+        backtrack(0, nums, new ArrayList<>(), result);
+        return result;
+    }
+
+    private void backtrack(int index, int[] nums, List<Integer> current, List<List<Integer>> result) {
+        result.add(new ArrayList<>(current));
+
+        for (int i = index; i < nums.length; i++) {
+            // Skip duplicate values at the same recursion depth (for i > index)
+            if (i > index && nums[i] == nums[i - 1]) {
+                continue;
+            }
+
+            // Choose
+            current.add(nums[i]);
+            // Explore next elements
+            backtrack(i + 1, nums, current, result);
+            // Unchoose (backtrack)
+            current.remove(current.size() - 1);
+        }
+    }
+}
