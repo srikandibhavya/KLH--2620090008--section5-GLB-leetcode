@@ -1,0 +1,51 @@
+class Solution {
+    private static final int[][] DIRS = {
+        {1, 0},  // down
+        {-1, 0}, // up
+        {0, 1},  // right
+        {0, -1}  // left
+    };
+
+    public boolean exist(char[][] board, String word) {
+        int rows = board.length;
+        int cols = board[0].length;
+
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                if (board[r][c] == word.charAt(0) && backtrack(r, c, 0, board, word)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean backtrack(int r, int c, int index, char[][] board, String word) {
+        // Base case: matched all characters of word
+        if (index == word.length() - 1) {
+            return true;
+        }
+
+        // Mark cell as visited in-place
+        char saved = board[r][c];
+        board[r][c] = '#';
+
+        for (int[] d : DIRS) {
+            int nr = r + d[0];
+            int nc = c + d[1];
+            int nextIndex = index + 1;
+
+            if (nr >= 0 && nr < board.length && nc >= 0 && nc < board[0].length
+                    && board[nr][nc] == word.charAt(nextIndex)) {
+                if (backtrack(nr, nc, nextIndex, board, word)) {
+                    board[r][c] = saved;
+                    return true;
+                }
+            }
+        }
+
+        // Restore cell before backtracking
+        board[r][c] = saved;
+        return false;
+    }
+}
