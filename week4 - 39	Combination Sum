@@ -1,0 +1,28 @@
+class Solution {
+    public List<List<Integer>> combinationSum(int[] candidates, int target) {
+        List<List<Integer>> result = new ArrayList<>();
+        // Sorting allows us to prune branches early once candidates[i] > remaining target
+        Arrays.sort(candidates);
+        backtrack(0, candidates, target, new ArrayList<>(), result);
+        return result;
+    }
+
+    private void backtrack(int index, int[] candidates, int remaining, List<Integer> current, List<List<Integer>> result) {
+        if (remaining == 0) {
+            result.add(new ArrayList<>(current));
+            return;
+        }
+
+        for (int i = index; i < candidates.length; i++) {
+            // Since the array is sorted, no subsequent candidate can fit
+            if (candidates[i] > remaining) break;
+
+            // Choose
+            current.add(candidates[i]);
+            // Pass `i` (not `i + 1`) because the same number can be reused unlimited times
+            backtrack(i, candidates, remaining - candidates[i], current, result);
+            // Unchoose (backtrack)
+            current.remove(current.size() - 1);
+        }
+    }
+}
