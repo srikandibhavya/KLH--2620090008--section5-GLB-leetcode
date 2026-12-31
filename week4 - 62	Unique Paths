@@ -1,0 +1,17 @@
+class Solution {
+    public int uniquePaths(int m, int n) {
+        // dp[j] holds the number of unique paths to column j in the current row
+        int[] dp = new int[n];
+        // For the first row, there is only 1 way to reach any column (all moves right)
+        Arrays.fill(dp, 1);
+
+        for (int i = 1; i < m; i++) {
+            for (int j = 1; j < n; j++) {
+                // dp[j] (above) + dp[j - 1] (left)
+                dp[j] += dp[j - 1];
+            }
+        }
+
+        return dp[n - 1];
+    }
+}
