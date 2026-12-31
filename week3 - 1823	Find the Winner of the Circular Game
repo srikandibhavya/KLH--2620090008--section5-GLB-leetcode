@@ -1,0 +1,11 @@
+class Solution {
+    public int findTheWinner(int n, int k) {
+        int winnerIndex = 0; // 0-based winner for n = 1
+
+        for (int size = 2; size <= n; size++) {
+            winnerIndex = (winnerIndex + k) % size;
+        }
+
+        return winnerIndex + 1; // convert 0-based index to 1-based friend number
+    }
+}
