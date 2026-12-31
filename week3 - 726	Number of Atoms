@@ -1,0 +1,71 @@
+import java.util.HashMap;
+import java.util.Map;
+import java.util.TreeMap;
+
+class Solution {
+    private int idx = 0;
+
+    public String countOfAtoms(String formula) {
+        this.idx = 0;
+        Map<String, Integer> counts = parse(formula);
+
+        Map<String, Integer> sortedCounts = new TreeMap<>(counts);
+        StringBuilder sb = new StringBuilder();
+        for (Map.Entry<String, Integer> entry : sortedCounts.entrySet()) {
+            sb.append(entry.getKey());
+            if (entry.getValue() > 1) {
+                sb.append(entry.getValue());
+            }
+        }
+
+        return sb.toString();
+    }
+
+    private Map<String, Integer> parse(String s) {
+        int n = s.length();
+        Map<String, Integer> localCounts = new HashMap<>();
+
+        while (idx < n) {
+            char ch = s.charAt(idx);
+
+            if (ch == '(') {
+                idx++; // consume '('
+                Map<String, Integer> innerCounts = parse(s);
+                idx++; // consume ')'
+
+                int multiplicity = readCount(s);
+                for (Map.Entry<String, Integer> entry : innerCounts.entrySet()) {
+                    localCounts.merge(entry.getKey(), entry.getValue() * multiplicity, Integer::sum);
+                }
+            } else if (ch == ')') {
+                // Return to the enclosing '(' frame so it can consume ')' and apply multiplicity
+                return localCounts;
+            } else {
+                int start = idx;
+                idx++; // consume uppercase letter
+                while (idx < n && Character.isLowerCase(s.charAt(idx))) {
+                    idx++;
+                }
+                String element = s.substring(start, idx);
+
+                int count = readCount(s);
+                localCounts.merge(element, count, Integer::sum);
+            }
+        }
+
+        return localCounts;
+    }
+
+    private int readCount(String s) {
+        int n = s.length();
+        if (idx >= n || !Character.isDigit(s.charAt(idx))) {
+            return 1;
+        }
+        int val = 0;
+        while (idx < n && Character.isDigit(s.charAt(idx))) {
+            val = val * 10 + (s.charAt(idx) - '0');
+            idx++;
+        }
+        return val;
+    }
+}
