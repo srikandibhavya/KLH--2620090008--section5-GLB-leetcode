@@ -1,0 +1,40 @@
+import java.util.Arrays;
+
+class Solution {
+    public int[] closestPrimes(int left, int right) {
+        boolean[] isPrime = new boolean[right + 1];
+        Arrays.fill(isPrime, true);
+        if (right >= 0) isPrime[0] = false;
+        if (right >= 1) isPrime[1] = false;
+
+        for (int i = 2; (long) i * i <= right; i++) {
+            if (isPrime[i]) {
+                for (int j = i * i; j <= right; j += i) {
+                    isPrime[j] = false;
+                }
+            }
+        }
+
+        int prevPrime = -1;
+        int minDiff = Integer.MAX_VALUE;
+        int num1 = -1;
+        int num2 = -1;
+
+        for (int i = left; i <= right; i++) {
+            if (isPrime[i]) {
+                if (prevPrime != -1) {
+                    int diff = i - prevPrime;
+                    // Strictly '<' ensures ties keep the pair with the smaller num1
+                    if (diff < minDiff) {
+                        minDiff = diff;
+                        num1 = prevPrime;
+                        num2 = i;
+                    }
+                }
+                prevPrime = i;
+            }
+        }
+
+        return (num1 == -1) ? new int[] { -1, -1 } : new int[] { num1, num2 };
+    }
+}
