@@ -1,0 +1,39 @@
+import java.util.ArrayDeque;
+import java.util.Deque;
+
+class Solution {
+    public String decodeString(String s) {
+        Deque<Integer> countStack = new ArrayDeque<>();
+        Deque<StringBuilder> stringStack = new ArrayDeque<>();
+        StringBuilder current = new StringBuilder();
+        int k = 0;
+
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+
+            if (Character.isDigit(ch)) {
+                // Multi-digit numbers can appear (e.g., 1 <= k <= 300)
+                k = k * 10 + (ch - '0');
+            } else if (ch == '[') {
+                // Save outer context and start fresh for inner brackets
+                countStack.push(k);
+                stringStack.push(current);
+                current = new StringBuilder();
+                k = 0;
+            } else if (ch == ']') {
+                // Pop repeat count and outer string, then append repeated inner string
+                int repeatCount = countStack.pop();
+                StringBuilder decodedInner = current;
+                current = stringStack.pop();
+                for (int r = 0; r < repeatCount; r++) {
+                    current.append(decodedInner);
+                }
+            } else {
+                // Regular lowercase letter
+                current.append(ch);
+            }
+        }
+
+        return current.toString();
+    }
+}
