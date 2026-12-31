@@ -1,0 +1,21 @@
+import java.util.HashMap;
+import java.util.Map;
+
+class Solution {
+    public int subarraysDivByK(int[] nums, int k) {
+        Map<Integer, Integer> remCount = new HashMap<>();
+        remCount.put(0, 1);
+
+        int prefixSum = 0;
+        int count = 0;
+
+        for (int num : nums) {
+            prefixSum += num;
+            int rem = ((prefixSum % k) + k) % k;
+            count += remCount.getOrDefault(rem, 0);
+            remCount.put(rem, remCount.getOrDefault(rem, 0) + 1);
+        }
+
+        return count;
+    }
+}
