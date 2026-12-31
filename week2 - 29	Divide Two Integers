@@ -1,0 +1,40 @@
+class Solution {
+    public int divide(int dividend, int divisor) {
+        // Overflow edge case: -2^31 / -1 = 2^31, which exceeds 32-bit signed int max
+        if (dividend == Integer.MIN_VALUE && divisor == -1) {
+            return Integer.MAX_VALUE;
+        }
+
+        boolean negative = (dividend < 0) ^ (divisor < 0);
+
+        long dvd = Math.abs((long) dividend);
+        long dvs = Math.abs((long) divisor);
+        long quotient = 0;
+
+        while (dvd >= dvs) {
+            long temp = dvs;
+            long multiple = 1;
+
+            // Double temp until the next shift would exceed remaining dividend
+            while ((temp << 1) <= dvd) {
+                temp <<= 1;
+                multiple <<= 1;
+            }
+
+            dvd -= temp;
+            quotient += multiple;
+        }
+
+        long signedQuotient = negative ? -quotient : quotient;
+
+        // Clamp to 32-bit signed integer bounds [-2^31, 2^31 - 1]
+        if (signedQuotient > Integer.MAX_VALUE) {
+            return Integer.MAX_VALUE;
+        }
+        if (signedQuotient < Integer.MIN_VALUE) {
+            return Integer.MIN_VALUE;
+        }
+
+        return (int) signedQuotient;
+    }
+}
